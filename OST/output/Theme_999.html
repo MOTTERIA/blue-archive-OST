@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Theme_999 | ABCDEFGHI</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.back-button {
+  display: inline-block;
+  margin-bottom: 15px;
+  color: #0284c7;
+  text-decoration: none;
+}
+
+/* 上部レイアウト */
+.top {
+  display: flex;
+  gap: 30px;
+  align-items: flex-start;
+}
+
+/* サムネ */
+.thumbnail {
+  width: 400px;
+  height: 240px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+/* メイン情報 */
+.main-info {
+  flex: 1;
+  min-width: 300px;
+}
+
+.title {
+  font-size: 32px;
+  font-weight: bold;
+  word-break: break-word;
+}
+
+.meta1 {
+  font-size: 18px;
+  color: #64748b;
+}
+
+.meta2 {
+  font-size: 14px;
+  color: #64748b;
+  margin-top: 8px;
+}
+
+/* audio */
+.version-list {
+  margin-top: 15px;
+}
+
+.version-card {
+  width: 280px;
+  background: #f1f5f9;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.version-card audio {
+  width: 100%;
+  height: 32px;
+}
+
+.version-title {
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: #334155;
+}
+
+/* タグ */
+.tags {
+  margin-top: 10px;
+}
+
+.tags a {
+  display: inline-block;
+  background: #e0f2fe;
+  color: #0369a1;
+  padding: 5px 10px;
+  border-radius: 999px;
+  margin: 3px;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+/* CD */
+.side {
+  width: 180px;
+  flex-shrink: 0;
+}
+
+.cd-img {
+  width: 100%;
+  border-radius: 8px;
+}
+
+/* セクション */
+.section {
+  margin-top: 30px;
+}
+
+.section-title {
+  border-left: 4px solid #38bdf8;
+  padding-left: 10px;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.box {
+  background: #f1f5f9;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+/* ナビ */
+.nav-ost {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-top: 40px;
+  padding: 20px;
+  border-radius: 14px;
+  font-weight: bold;
+  background: linear-gradient(
+    90deg,
+    rgba(255,205,210,0.9),
+    white,
+    rgba(186,230,253,0.9)
+  );
+}
+
+.nav-ost > div:first-child { text-align: left; }
+.nav-ost > div:nth-child(2) { text-align: center; }
+.nav-ost > div:last-child { text-align: right; }
+
+.nav-item {
+  text-decoration: none;
+  color: #0284c7;
+}
+
+.nav-sub {
+  font-size: 12px;
+  color: #475569;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="../index.html" class="back-button">← 一覧へ戻る</a>
+
+<div class="top">
+
+<img src="../images/kakunoko.jpg" class="thumbnail">
+
+<div class="main-info">
+
+<div class="title">ABCDEFGHI</div>
+<div class="meta1">Theme_999</div>
+<div class="meta2">作曲：EmoTangent</div>
+
+<!-- audio -->
+<div class="version-card">
+
+  <div class="version-title">ループ調整</div>
+
+  <button id="normalPlay">再生</button>
+  <button id="playBtn">再生(ループ)</button>
+  <button id="previewBtn">end直前</button>
+  <button id="stopBtn">停止</button>
+
+  <div style="margin-top:10px;">
+    <div>start: <span id="startVal"></span></div>
+    <button onclick="adjustStart(-0.01)">-0.01</button>
+    <button onclick="adjustStart(-0.001)">-0.001</button>
+    <button onclick="adjustStart(0.001)">+0.001</button>
+    <button onclick="adjustStart(0.01)">+0.01</button>
+  </div>
+
+  <div style="margin-top:10px;">
+    <div>end: <span id="endVal"></span></div>
+    <button onclick="adjustEnd(-0.01)">-0.01</button>
+    <button onclick="adjustEnd(-0.001)">-0.001</button>
+    <button onclick="adjustEnd(0.001)">+0.001</button>
+    <button onclick="adjustEnd(0.01)">+0.01</button>
+  </div>
+
+</div>
+
+<!-- タグ -->
+<div class="tags">
+  
+    <a href="../index.html?tag=イベント">イベント</a>
+  
+</div>
+
+</div>
+
+<!-- CD -->
+
+<div class="side">
+  <a href="../cd/cd001.html">
+    <img src="../images/cd001.jpg" class="cd-img">
+  </a>
+  <div>Blue Archive Original Sound Track Vol.1</div>
+</div>
+
+
+</div>
+
+<!-- 使用場所 -->
+<div class="section">
+  <div class="section-title">使用場所</div>
+  <div class="box">
+    <ul>
+      
+        
+          <li>鋼鉄大陸攻略戦格納庫</li>
+        
+      
+    </ul>
+  </div>
+</div>
+
+<!-- 備考 -->
+<div class="section">
+  <div class="section-title">備考</div>
+  <div class="box">
+    OperationDのアレンジ
+  </div>
+</div>
+
+<!-- ナビ -->
+<div class="nav-ost">
+
+<div>
+  
+  <a href="Theme_998.html" class="nav-item">
+    ← Theme_998<br>
+    <span class="nav-sub">1234567890</span>
+  </a>
+  
+</div>
+
+<div>
+  Theme_999<br>
+  ABCDEFGHI
+</div>
+
+<div>
+  
+  <a href="Theme_1000.html" class="nav-item">
+    Theme_1000 →<br>
+    <span class="nav-sub">O-cHoNcHoNs</span>
+  </a>
+  
+</div>
+
+</div>
+
+</div>
+
+<!-- ループ -->
+<script>
+let ctx, buffer, source;
+
+let start = 0.876;
+let end   = 100.414;
+
+const startSpan = document.getElementById("startVal");
+const endSpan = document.getElementById("endVal");
+
+function updateDisplay() {
+  if(startSpan) startSpan.textContent = start.toFixed(3);
+  if(endSpan) endSpan.textContent = end.toFixed(3);
+}
+
+async function loadAudio() {
+  if (buffer) return;
+
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+  const res = await fetch("../audio/ost331.mp3");
+  const arrayBuffer = await res.arrayBuffer();
+  buffer = await ctx.decodeAudioData(arrayBuffer);
+}
+
+// 🎯 ゲーム仕様
+async function play() {
+  await loadAudio();
+
+  if (ctx.state === "suspended") await ctx.resume();
+  if (source) source.stop();
+
+  source = ctx.createBufferSource();
+  source.buffer = buffer;
+
+  source.loop = true;
+  source.loopStart = start;
+  source.loopEnd = end;
+
+  source.connect(ctx.destination);
+
+  source.start(0, 0); // ←ここ超重要
+}
+
+async function preview() {
+  await loadAudio();
+
+  if (ctx.state === "suspended") await ctx.resume();
+  if (source) source.stop();
+
+  source = ctx.createBufferSource();
+  source.buffer = buffer;
+
+  source.loop = true;
+  source.loopStart = start;
+  source.loopEnd = end;
+
+  source.connect(ctx.destination);
+
+  source.start(0, Math.max(0, end - 2));
+}
+
+function stop() {
+  if (source) {
+    source.stop();
+    source = null;
+  }
+}
+
+async function normalPlay() {
+  await loadAudio();
+
+  if (ctx.state === "suspended") await ctx.resume();
+  if (source) source.stop();
+
+  source = ctx.createBufferSource();
+  source.buffer = buffer;
+
+  source.loop = false; // ←ループしない
+
+  source.connect(ctx.destination);
+  source.start(0, 0); // ←最初から再生
+}
+
+function adjustStart(val) {
+  start = Math.max(0, start + val);
+  updateDisplay();
+}
+
+function adjustEnd(val) {
+  end = Math.max(start + 0.001, end + val);
+  updateDisplay();
+}
+
+updateDisplay();
+
+// ボタン
+document.getElementById("normalPlay").onclick = normalPlay;
+document.getElementById("playBtn").onclick = play;
+document.getElementById("previewBtn").onclick = preview;
+document.getElementById("stopBtn").onclick = stop;
+</script>
+
+
+</body>
+</html>
