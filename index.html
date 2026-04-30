@@ -2,15 +2,340 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>blue-archive-OST</title>
+<title>航空障害灯（Canvas版）</title>
+<style>
+body {
+  background:#000;
+  color:#fff;
+  font-family:sans-serif;
+  text-align:center;
+}
+
+/* UIはそのまま */
+.panel {
+  width:420px;
+  margin:20px auto;
+  text-align:left;
+}
+.row {
+  display:flex;
+  justify-content:space-between;
+  margin:6px 0;
+}
+button { margin:2px; }
+
+/* Canvasだけ分離 */
+canvas {
+  display:block;
+  margin:20px auto;
+  background:#000;
+}
+</style>
 </head>
+
 <body>
 
-<h1>blue-archive-OST</h1>
+<h2>航空障害灯（リアル再現）</h2>
 
-<ul>
-  <li><a href="output/Theme_999.html">Theme_999</a></li>
-</ul>
+<canvas id="cv" width="800" height="250"></canvas>
+
+<div class="panel">
+
+<div class="row">周期
+<button onclick="chg('period',-0.1)">-0.1</button>
+<input id="period_v" value="0.15" step="0.01" type="number">
+<button onclick="chg('period',0.1)">+0.1</button>
+</div>
+
+<div class="row">点灯
+<button onclick="chg('on',-0.05)">-</button>
+<input id="on_v" value="0.15" step="0.01" type="number">
+<button onclick="chg('on',0.05)">+</button>
+</div>
+
+<div class="row">維持
+<button onclick="chg('hold',-0.05)">-</button>
+<input id="hold_v" value="0.15" step="0.01" type="number">
+<button onclick="chg('hold',0.05)">+</button>
+</div>
+
+<div class="row">消灯
+<button onclick="chg('off',-0.05)">-</button>
+<input id="off_v" value="0.15" step="0.01" type="number">
+<button onclick="chg('off',0.05)">+</button>
+</div>
+
+<div class="row">残光
+<button onclick="chg('tail',-0.05)">-</button>
+<input id="tail_v" value="0.15" step="0.01" type="number">
+<button onclick="chg('tail',0.05)">+</button>
+</div>
+
+<div class="row">光度
+<button onclick="chg('int',-0.2)">-</button>
+<input id="int_v" value="0.15" step="0.01" type="number">
+<button onclick="chg('int',0.2)">+</button>
+</div>
+
+</div>
+
+<div class="row">白周期
+<button onclick="chgW('period',-0.1)">-</button>
+<input id="w_period_v" value="2.0" step="0.1" type="number">
+<button onclick="chgW('period',0.1)">+</button>
+</div>
+
+<div class="row">白発光時間
+<button onclick="chgW('flash',-0.01)">-</button>
+<input id="w_flash_v" value="0.03" step="0.01" type="number">
+<button onclick="chgW('flash',0.01)">+</button>
+</div>
+
+<div class="row">白連発数
+<button onclick="chgW('count',-1)">-</button>
+<input id="w_count_v" value="2" step="1" type="number">
+<button onclick="chgW('count',1)">+</button>
+</div>
+
+<div class="row">白光度
+<button onclick="chgW('intensity',-0.2)">-</button>
+<input id="w_intensity_v" value="2.5" step="0.1" type="number">
+<button onclick="chgW('intensity',0.2)">+</button>
+</div>
+
+<script>
+const ctx = document.getElementById("cv").getContext("2d");
+
+let p = {
+ period:1.2,
+ on:0.15,
+ hold:0.4,
+ off:0.8,
+ tail:0.25,
+ int:1.0,
+ count:1,
+};
+
+p.white = {
+  period: 2.0,   // 周期
+  flash: 0.03,   // 1回の発光時間
+  count: 2,      // 連発数（1〜3）
+  intensity: 2.5 // 明るさ
+};
+
+let lights=[];
+
+function build(){
+ lights=[];
+ lights.push({
+  offset:0,
+  seed:Math.random()*10
+ });
+}
+
+build(); // ←絶対必要
+
+function chg(k,d){
+  p[k]=Math.max(0,+(p[k]+d).toFixed(3));
+  document.getElementById(k+"_v").value=p[k];
+}
+
+// 入力したとき反映
+document.querySelectorAll("input").forEach(el=>{
+  el.addEventListener("input",()=>{
+    let key = el.id.replace("_v","");
+
+    if(key.startsWith("w_")){
+      p.white[key.replace("w_","")] = parseFloat(el.value)||0;
+    }else{
+      p[key] = parseFloat(el.value)||0;
+    }
+  });
+});
+
+function chgCount(d){
+ p.count=Math.max(1,Math.min(30,p.count+d));
+ build();
+}
+
+function drawLight(x,y,b,seed,t){
+  let flick =
+  1 +
+  0.08 * Math.sin(t * 5 + seed) +
+  (Math.random() - 0.5) * 0.06;
+  let v = b * flick * p.int;
+  let core = Math.pow(v, 2.0);// 強くする
+  
+
+  ctx.globalCompositeOperation = "lighter";
+
+// ① 外側（最大ぼやけ）
+let g2 = ctx.createRadialGradient(x,y,0,x,y,14);
+g2.addColorStop(0,`rgba(255,0,0,${v*0.2})`);
+g2.addColorStop(1,"rgba(255,0,0,0)");
+
+ctx.fillStyle = g2;
+ctx.beginPath();
+ctx.arc(x,y,14,0,Math.PI*2);
+ctx.fill();
+
+// ② 中間
+let g1 = ctx.createRadialGradient(x,y,0,x,y,8);
+g1.addColorStop(0,`rgba(255,0,0,${v})`);
+g1.addColorStop(0.4,`rgba(255,0,0,${v*0.6})`);
+g1.addColorStop(1,"rgba(255,0,0,0)");
+
+ctx.fillStyle = g1;
+ctx.beginPath();
+ctx.arc(x,y,8,0,Math.PI*2);
+ctx.fill();
+
+// ③ 赤コア
+ctx.beginPath();
+ctx.arc(x,y,2.0,0,Math.PI*2);
+ctx.fillStyle = `rgba(255,40,0,${v})`;
+ctx.fill();
+
+// ④ 白コア（最後）
+ctx.beginPath();
+ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+ctx.fillStyle = `rgba(255,255,255,${core})`;
+ctx.fill();
+
+ctx.globalCompositeOperation = "source-over";
+
+// 遠距離ボヤけ層
+ctx.globalCompositeOperation = "lighter";
+
+for(let i=0;i<3;i++){
+  let blurSize = 30 + i*30;
+  let alpha = v * (0.25 / (i+1));
+
+  let g = ctx.createRadialGradient(x,y,0,x,y,blurSize);
+  g.addColorStop(0,`rgba(255,80,0,${alpha})`);
+  g.addColorStop(1,"rgba(255,0,0,0)");
+
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x,y,blurSize,0,Math.PI*2);
+  ctx.fill();
+}
+
+}
+
+let total = p.on + p.hold + p.off;
+
+if(total > p.period){
+  p.period = total + 0.01;
+}
+
+function getWhite(t, offset){
+  let x = (t + offset) % p.white.period;
+
+  let burstInterval = p.white.flash * 2.2; // ←ここが調整ポイント
+
+  for(let i=0;i<p.white.count;i++){
+    let start = i * burstInterval;
+    let end = start + p.white.flash;
+
+    if(x >= start && x <= end){
+      return 1;
+    }
+  }
+
+  return 0;
+}
+
+function chgW(k,d){
+  p.white[k] = Math.max(0, +(p.white[k] + d).toFixed(3));
+  document.getElementById("w_"+k+"_v").value = p.white[k];
+}
+
+function drawWhiteLight(x,y,b,seed,t){
+  if(b <= 0) return;
+
+  let v = Math.pow(b, 0.3) * p.white.intensity;
+
+  ctx.globalCompositeOperation = "lighter";
+
+  ctx.beginPath();
+  ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+  ctx.fillStyle = `rgba(255,255,255,${v})`;
+  ctx.fill();
+
+  ctx.globalCompositeOperation = "source-over";
+}
+
+let start=performance.now();
+
+function loop(ti){
+
+ let t=(ti-start)/1000;
+
+ ctx.clearRect(0,0,800,250);
+
+ lights.forEach((l,i)=>{
+
+  let x=(t+l.offset)%p.period;
+  let b=0;
+
+  if(x<p.on){
+   b=x/Math.max(p.on,0.001);
+  }
+  else if(x<p.on+p.hold){
+   b=1;
+  }
+  else if(x<p.on+p.hold+p.off){
+  let d = (x-p.on-p.hold)/Math.max(p.off,0.001);
+
+  if(d < 0.6){
+    b = Math.exp(-d*3);
+  } else {
+    b = Math.exp(-d*12); // ←ここで急激に落とす
+  }
+}
+
+  drawLight(400,120,b,l.seed,t);
+
+  let w = getWhite(t, l.seed);
+  // 陽炎っぽい歪み
+  let heat =
+  Math.sin(t * 6 + l.seed) * 0.8 +
+  Math.sin(t * 13 + l.seed * 2) * 0.4;
+
+  let dx = heat * 2.0;
+  let dy = Math.sin(t * 5 + l.seed) * 0.5;
+
+if(w > 0){
+  drawWhiteLight(
+  400,
+  60,
+  w,
+  l.seed,
+  t
+);
+}
+
+ });
+
+ requestAnimationFrame(loop);
+}
+loop(start);
+
+function drawBuildings(){
+
+  ctx.fillStyle = "#080808";
+
+  // 適当ビル群
+  ctx.fillRect(200,120,40,130);
+  ctx.fillRect(250,100,60,150);
+
+  // 煙突
+  ctx.fillRect(330,80,10,170);
+  ctx.fillRect(360,90,10,160);
+
+}
+</script>
 
 </body>
 </html>
